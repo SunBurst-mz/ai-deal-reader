@@ -1,0 +1,19 @@
+# Render Blueprint — prepared 2026-12-10, NOT deployed.
+# Deploy only after Mason previews the app and confirms the host.
+# No build step and no dependencies: the app is plain Node.js (>=18).
+# Without OPENAI_API_KEY it runs in the clearly-labelled demo mode;
+# set the key in the Render dashboard (never in this file) to enable
+# the model path.
+services:
+  - type: web
+    name: ai-deal-reader
+    runtime: node
+    plan: free
+    buildCommand: "true"
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini
+      - key: OPENAI_API_KEY
+        sync: false

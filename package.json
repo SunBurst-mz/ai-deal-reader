@@ -1,0 +1,1 @@
+{"description":"AI 优惠帖速读 — paste a deal post, extract the key terms with verbatim quotes; missing fields are marked 未说明.","engines":{"node":">=18"},"main":"server.js","name":"ai-deal-reader","private":true,"scripts":{"start":"node server.js","test":"node test/run-tests.js"},"version":"0.1.0"}
