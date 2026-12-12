@@ -264,4 +264,11 @@ if (require.main === module) {
   });
 }
 
-module.exports = { sanitizeModelResult, parseModelContent, MAX_TEXT_LENGTH, analyzeWithModel };
+// Default export is the HTTP server itself so Vercel (which treats a root
+// server.js as the function entry) can invoke it; helpers ride along as
+// properties for api/analyze.js.
+module.exports = server;
+module.exports.sanitizeModelResult = sanitizeModelResult;
+module.exports.parseModelContent = parseModelContent;
+module.exports.MAX_TEXT_LENGTH = MAX_TEXT_LENGTH;
+module.exports.analyzeWithModel = analyzeWithModel;
