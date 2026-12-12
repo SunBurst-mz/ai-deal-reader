@@ -264,4 +264,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { sanitizeModelResult, parseModelContent, MAX_TEXT_LENGTH };
+module.exports = { sanitizeModelResult, parseModelContent, MAX_TEXT_LENGTH, analyzeWithModel };
