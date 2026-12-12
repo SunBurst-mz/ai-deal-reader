@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="description" content="粘贴活动／优惠帖原文，一键摘出福利、门槛、步骤、截止时间和绑卡／续费条件。没写的标「未说明」，不猜。" />
+  <title>AI 优惠帖速读 — 福利、截止时间、绑卡条件一键速读</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="container hero-inner">
+      <p class="hero-badge">Merry Shipmas · 最小可用作品</p>
+      <h1>AI 优惠帖速读</h1>
+      <p class="hero-sub">把又长又绕的活动帖粘进来，10 秒看清：能领什么、有什么门槛、什么时候截止、要不要绑卡续费。</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="howto" aria-labelledby="howto-title">
+      <h2 id="howto-title" class="section-title">怎么用</h2>
+      <ol class="steps">
+        <li><span class="step-num" aria-hidden="true">1</span><div><strong>粘贴原文</strong><span>把活动／优惠帖的完整原文粘进下面的输入框。</span></div></li>
+        <li><span class="step-num" aria-hidden="true">2</span><div><strong>点「分析」</strong><span>只调用一次模型（演示模式下用本地规则），摘出 5 项关键信息。</span></div></li>
+        <li><span class="step-num" aria-hidden="true">3</span><div><strong>对照摘录核对</strong><span>每项都附原文摘录；显示「未说明」就是原文没写，别猜，回原文确认。</span></div></li>
+      </ol>
+    </section>
+
+    <section class="panel" aria-labelledby="input-title">
+      <div class="panel-head">
+        <h2 id="input-title" class="section-title">活动原文</h2>
+        <span id="char-count" class="char-count" aria-live="polite">0 / 20000 字</span>
+      </div>
+      <label class="visually-hidden" for="input">活动原文</label>
+      <textarea id="input" rows="10" maxlength="20000" aria-describedby="char-count input-hint"
+        placeholder="例如：XX 会员推出 7 天免费试用……开通需绑卡，试用结束后自动续费……把整段活动原文粘到这里"></textarea>
+      <p id="input-hint" class="hint">只分析你粘贴的文本，不抓取网页、不保存内容。最多 20000 字。</p>
+
+      <div class="sample-row" role="group" aria-label="载入样例">
+        <span class="sample-label">没带原文？试试样例：</span>
+        <span id="sample-buttons" class="sample-buttons"></span>
+      </div>
+
+      <div class="actions">
+        <button id="analyze" class="btn-primary" type="button">
+          <span class="btn-spinner" aria-hidden="true" hidden></span>
+          <span class="btn-text">分析</span>
+        </button>
+        <button id="clear" class="btn-ghost" type="button">清空</button>
+      </div>
+      <p id="status" class="status" role="alert" aria-live="assertive"></p>
+    </section>
+
+    <section id="empty-state" class="empty-state" aria-live="polite">
+      <p class="empty-icon" aria-hidden="true">🔍</p>
+      <p>还没有分析结果。粘贴一段活动原文，点「分析」，福利、门槛、步骤、截止时间和绑卡／续费条件会出现在这里。</p>
+    </section>
+
+    <section id="results" class="results" aria-labelledby="results-title" aria-live="polite" hidden>
+      <h2 id="results-title" class="section-title">分析结果</h2>
+      <p id="mode" class="mode"></p>
+      <div id="summary" class="summary"></div>
+      <div id="risk-banner"></div>
+      <div id="fields" class="fields"></div>
+      <div class="result-actions">
+        <button id="copy" class="btn-secondary" type="button">复制结果</button>
+        <button id="export" class="btn-secondary" type="button">导出 Markdown</button>
+      </div>
+    </section>
+
+    <section class="panel tips" aria-labelledby="tips-title">
+      <h2 id="tips-title" class="section-title">能帮你避开什么坑</h2>
+      <ul class="tip-list">
+        <li><strong>先看截止时间。</strong>很多福利过期不候，领之前先确认还在活动期内。</li>
+        <li><strong>注意自动续费。</strong>凡是写了绑卡、试用结束后扣费的，先想好要不要在试用期内取消。</li>
+        <li><strong>福利先看门槛。</strong>「免费领」后面常跟着新用户、实名认证、限领一次等条件，先对一遍自己符不符合。</li>
+        <li><strong>「未说明」不等于「没有」。</strong>原文没写的条件，可能藏在活动细则里，重要福利请回原文或官方页面再确认。</li>
+      </ul>
+    </section>
+
+    <section class="panel faq" aria-labelledby="faq-title">
+      <h2 id="faq-title" class="section-title">常见问题</h2>
+      <details>
+        <summary>我粘贴的数据会被保存吗？</summary>
+        <p>不会。本工具没有数据库、不做登录，分析完就结束，不保存你粘贴的原文。</p>
+      </details>
+      <details>
+        <summary>为什么有的信息显示「未说明」？</summary>
+        <p>因为原文里确实没写。工具只摘录原文写过的内容，没写的宁可标「未说明」，也不会猜一个出来误导你。</p>
+      </details>
+      <details>
+        <summary>需要 API Key 吗？</summary>
+        <p>本地体验不需要。没有配置服务端 API Key 时会进入演示模式，用本地规则摘录，结果会明确标注；配置 Key 后才走模型分析，每次分析只调用一次。</p>
+      </details>
+    </section>
+
+    <footer class="footer">
+      <p>AI 优惠帖速读 · 只摘录、不猜测 · 没写就标「未说明」</p>
+    </footer>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
