@@ -2,7 +2,7 @@
 
 // Minimal server: Node.js built-in modules only, no npm dependencies.
 // - Serves the static frontend in ./public
-// - GET  /api/samples : returns the 3 bundled sample texts (for 载入样例）
+// - GET  /api/samples : returns the bundled sample texts (for 载入样例）
 // - POST /api/analyze : one model call per request when OPENAI_API_KEY is set,
 //   otherwise a clearly-labelled local demo mode (lib/extract.js).
 // No crawler, no login, no database. The API key is read only here on the
@@ -31,6 +31,7 @@ const SAMPLES = [
   { id: "sample1", file: "sample1.txt", label: "样例 1 · 信息完整" },
   { id: "sample2", file: "sample2.txt", label: "样例 2 · 没写截止时间" },
   { id: "sample3", file: "sample3.txt", label: "样例 3 · 需绑卡／自动续费" },
+  { id: "sample4", file: "sample4.txt", label: "Sample 4 · English post" },
 ];
 
 const MIME = {
