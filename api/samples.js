@@ -15,6 +15,11 @@ const SAMPLES = [
     "id": "sample3",
     "label": "样例 3 · 需绑卡／自动续费",
     "text": "流媒体会员推出7天免费试用活动，试用期间可观看全部付费剧集并领取一张20元续费抵扣券。\n参加门槛：仅限从未订阅过该会员的新用户，需要完成手机号注册。\n领取步骤：打开会员开通页，选择7天免费试用，确认开通后即可立即开始观看。\n活动截止时间为2026年12月20日24:00，名额有限，先到先得。\n开通试用必须绑卡，试用结束后将自动续费，每月自动从绑定的银行卡扣费29元，可在试用期内随时取消自动续费。"
+  }  ,
+  {
+    "id": "sample4",
+    "label": "Sample 4 · English post",
+    "text": "Get 3 months free Pro plus $20 in credits when you join this week.\nEligibility: new users only, and student verification is required, one per account.\nTo claim, click the Claim button, sign up, and activate your workspace.\nThis offer ends December 31, 2026, so redeem it before the deadline.\nA credit card is required and the plan auto-renews at $20/month unless you cancel anytime before renewal."
   }
 ];
 module.exports = (req, res) => {
