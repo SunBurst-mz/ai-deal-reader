@@ -73,6 +73,40 @@ function check(sampleName, conditions) {
   ]);
 }
 
+
+// Sample 4: English promo post — demo extractor must handle English too,
+// since the submission copy promises Chinese or English input.
+{
+  const text = readSample("sample4.txt");
+  const r = analyzeLocally(text);
+  check("sample4-english", [
+    { name: "most fields present", ok: presentCount(r) >= 4 },
+    { name: "deadline present", ok: r.deadline.value !== "未说明" },
+    {
+      name: "cardRenewal mentions card or auto-renew",
+      ok: /credit card|auto-renews/i.test(r.cardRenewal.quote),
+    },
+    { name: "quotes are substrings", ok: quotesAreSubstrings(r, text) },
+  ]);
+}
+
+// Real-offer phrasing (free first month, cancel-anytime subscription):
+// eligibility must come from the 资格要求 line, not the 仅限首月 price line,
+// and cardRenewal must surface the cancel-subscription line.
+{
+  const text =
+    "限时优惠：免费试用 Plus 一个月。US$20 US$0 USD/月（仅限首月）。" +
+    "设置便捷，计费清晰，还可随时取消订阅。须符合资格要求，并受防滥用规则约束。";
+  const r = analyzeLocally(text);
+  check("free-first-month-offer", [
+    { name: "benefits present", ok: /免费试用/.test(r.benefits.quote) },
+    { name: "eligibility is 资格要求 line", ok: /资格要求/.test(r.eligibility.quote) },
+    { name: "cardRenewal is cancel line", ok: /取消订阅/.test(r.cardRenewal.quote) },
+    { name: "deadline is 未说明", ok: r.deadline.value === "未说明" },
+    { name: "quotes are substrings", ok: quotesAreSubstrings(r, text) },
+  ]);
+}
+
 // Empty / whitespace-only input: every field must be 未说明 with empty quote.
 {
   for (const [name, text] of [["empty", ""], ["whitespace", "  \n  "]]) {
