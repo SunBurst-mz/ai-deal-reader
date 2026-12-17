@@ -12,8 +12,8 @@ const FIELD_META = [
 
 // Phrases that mean the text explicitly says NO card binding / NO renewal.
 // Those are reassurance, not risk, so they must not trigger the warning.
-const NO_RISK_RE = /无需绑卡|不需要绑卡|不用绑卡|无须绑卡|不会.*续费|不涉及.*续费|不会开通.*续费|无自动续费|不.*自动续费/;
-const RISK_RE = /绑卡|绑定银行卡|绑定信用卡|自动续费|自动扣费|续费|扣费/;
+const NO_RISK_RE = /无需绑卡|不需要绑卡|不用绑卡|无须绑卡|不会.*续费|不涉及.*续费|不会开通.*续费|无自动续费|不.*自动续费|no card required|no credit card|does not auto-?renew|won't auto-?renew/i;
+const RISK_RE = /绑卡|绑定银行卡|绑定信用卡|自动续费|自动扣费|续费|扣费|credit card|card (is )?required|auto-?renew|charged/i;
 
 const inputEl = document.getElementById("input");
 const buttonEl = document.getElementById("analyze");
