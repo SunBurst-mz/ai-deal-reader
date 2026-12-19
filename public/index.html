@@ -66,7 +66,12 @@
       <div class="result-actions">
         <button id="copy" class="btn-secondary" type="button">复制结果</button>
         <button id="export" class="btn-secondary" type="button">导出 Markdown</button>
+        <button id="calendar" class="btn-secondary" type="button" hidden>📅 加入日历提醒</button>
+        <label id="calendar-pick" class="calendar-pick" hidden>原文没写具体日期，不猜——选你的取消日：
+          <input id="calendar-date" type="date" />
+        </label>
       </div>
+      <p id="calendar-note" class="hint" aria-live="polite"></p>
     </section>
 
     <section class="panel tips" aria-labelledby="tips-title">
@@ -99,6 +104,7 @@
       <p>AI 优惠帖速读 · 只摘录、不猜测 · 没写就标「未说明」</p>
     </footer>
   </main>
+  <script src="/calendar.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

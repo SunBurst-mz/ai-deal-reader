@@ -20,6 +20,10 @@ const buttonEl = document.getElementById("analyze");
 const clearEl = document.getElementById("clear");
 const copyEl = document.getElementById("copy");
 const exportEl = document.getElementById("export");
+const calendarEl = document.getElementById("calendar");
+const calendarPickEl = document.getElementById("calendar-pick");
+const calendarDateEl = document.getElementById("calendar-date");
+const calendarNoteEl = document.getElementById("calendar-note");
 const statusEl = document.getElementById("status");
 const countEl = document.getElementById("char-count");
 const resultsEl = document.getElementById("results");
@@ -116,6 +120,8 @@ function render(results, mode) {
     );
   }
 
+  updateCalendarAction(results);
+
   modeEl.textContent =
     mode === "demo"
       ? "当前为演示模式（未配置 API Key，使用本地规则摘录，结果仅供本地测试）"
@@ -124,6 +130,67 @@ function render(results, mode) {
   emptyEl.hidden = true;
   resultsEl.hidden = false;
 }
+
+// Calendar reminder: only dates explicitly written in the source.
+// If there is card/renewal risk but no explicit date, ask the user to
+// pick their cancel date rather than guessing from "7天试用" etc.
+let calendarEvents = [];
+function updateCalendarAction(results) {
+  calendarEvents = window.DealCalendar ? DealCalendar.buildReminderEvents(results) : [];
+  calendarDateEl.value = "";
+  const hasCancelDate = calendarEvents.some((ev) => ev.kind === "cancel");
+  if (calendarEvents.length > 0) {
+    calendarEl.hidden = false;
+    calendarEl.disabled = false;
+    // Deadline is written but the cancel date is not: still offer the
+    // picker so the cancel reminder (the one people forget) is covered.
+    calendarPickEl.hidden = !(hasCardRisk(results) && !hasCancelDate);
+    calendarNoteEl.textContent =
+      "📅 原文写明了日期（" +
+      calendarEvents.map((ev) => ev.matched).join("、") +
+      "），点「加入日历提醒」下载 .ics，导入日历后会提前 1 天和 1 小时提醒你。" +
+      (calendarPickEl.hidden ? "" : "取消日期原文没写，可在下面选一个，一并生成取消提醒。");
+  } else if (hasCardRisk(results)) {
+    calendarEl.hidden = false;
+    calendarEl.disabled = true;
+    calendarPickEl.hidden = false;
+    calendarNoteEl.textContent =
+      "⚠️ 有绑卡／自动续费，但原文没写具体取消日期。选一个你打算取消的日期，就能生成日历提醒。";
+  } else {
+    calendarEl.hidden = true;
+    calendarPickEl.hidden = true;
+    calendarNoteEl.textContent = "";
+  }
+}
+
+calendarDateEl.addEventListener("change", () => {
+  calendarEl.disabled = calendarEvents.length === 0 && !calendarDateEl.value;
+});
+
+calendarEl.addEventListener("click", () => {
+  let events = calendarEvents.slice();
+  if (calendarDateEl.value && !calendarPickEl.hidden) {
+    const [y, mo, d] = calendarDateEl.value.split("-").map(Number);
+    events.push({
+      kind: "cancel",
+      date: new Date(y, mo - 1, d, 9, 0, 0, 0),
+      matched: calendarDateEl.value + "（你选的取消日）",
+      quote: lastResults && lastResults.cardRenewal ? lastResults.cardRenewal.quote : "",
+    });
+  }
+  if (events.length === 0 || !window.DealCalendar) return;
+  const ics = DealCalendar.buildIcs(events, resultsToText());
+  const blob = new Blob([ics], { type: "text/calendar; charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "ai-deal-reminder.ics";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  statusEl.textContent = "日历提醒文件已下载，打开它导入你的日历即可。";
+});
 
 function resultsToText() {
   if (!lastResults) return "";
@@ -190,6 +257,8 @@ clearEl.addEventListener("click", () => {
   updateCount();
   statusEl.textContent = "";
   lastResults = null;
+  calendarEvents = [];
+  calendarNoteEl.textContent = "";
   resultsEl.hidden = true;
   emptyEl.hidden = false;
   inputEl.focus();
