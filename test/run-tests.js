@@ -143,6 +143,26 @@ function check(sampleName, conditions) {
   ]);
 }
 
+// Calendar reminder: explicit dates only, never guessed from durations.
+{
+  const { parseExplicitDates, buildReminderEvents, buildIcs } = require("../public/calendar");
+  const cn = parseExplicitDates("活动截止时间为2026年12月31日23:59");
+  const en = parseExplicitDates("This offer ends December 31, 2026");
+  const none = parseExplicitDates("7天免费试用，可在试用期内随时取消");
+  const bad = parseExplicitDates("2026年2月31日截止");
+  const r3 = analyzeLocally(readSample("sample3.txt"));
+  const events3 = buildReminderEvents(r3);
+  const ics = buildIcs(events3, "summary", new Date(2026, 11, 17, 23, 0, 0));
+  check("calendar-reminder", [
+    { name: "cn date+time parsed", ok: cn.length === 1 && cn[0].date.getHours() === 23 && cn[0].date.getMinutes() === 59 },
+    { name: "english date parsed", ok: en.length === 1 && en[0].date.getMonth() === 11 && en[0].date.getDate() === 31 },
+    { name: "duration is not a date", ok: none.length === 0 },
+    { name: "invalid date rejected", ok: bad.length === 0 },
+    { name: "sample3 gives deadline event (24:00 -> 23:59)", ok: events3.length === 1 && events3[0].kind === "deadline" && events3[0].date.getHours() === 23 },
+    { name: "ics has event + alarms", ok: /BEGIN:VEVENT/.test(ics) && /TRIGGER:-P1D/.test(ics) && /TRIGGER:-PT1H/.test(ics) && /END:VCALENDAR/.test(ics) },
+  ]);
+}
+
 if (failures > 0) {
   console.log(`FAILED: ${failures} test(s) did not pass`);
   process.exit(1);
